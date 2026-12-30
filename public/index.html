@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MX-4 — Local Chat Archive</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>MX-4</h1>
+  <p>Your chat exports, searchable on your own machine. Nothing leaves this page's local server.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Import an export</h2>
+    <p class="hint">WhatsApp <code>.txt</code>, Telegram <code>result.json</code>, generic JSON / JSONL / CSV. Read-only: MX-4 never signs in to a messaging service.</p>
+    <input type="file" id="file" accept=".txt,.json,.jsonl,.ndjson,.csv">
+    <button id="importBtn">Import</button>
+    <span id="importStatus" role="status"></span>
+  </section>
+
+  <section class="card">
+    <h2>Archive</h2>
+    <div id="stats" class="stats">No messages yet. Import an export to begin.</div>
+    <div class="exports">
+      <a href="/api/export?format=md">Export Markdown</a>
+      <a href="/api/export?format=csv">Export CSV</a>
+      <a href="/api/export?format=json">Export JSON</a>
+      <a href="/api/export?format=md&amp;redact=1">Export redacted Markdown</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Search</h2>
+    <div class="row">
+      <input type="search" id="query" placeholder="Words to find (all must match)">
+      <input type="text" id="sender" placeholder="Sender (optional)">
+      <label><input type="checkbox" id="links"> Links only</label>
+      <button id="searchBtn">Search</button>
+    </div>
+    <ol id="results" class="results"></ol>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
