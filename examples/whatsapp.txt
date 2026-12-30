@@ -1,0 +1,8 @@
+12/28/26, 9:02 AM - Messages are end-to-end encrypted
+12/28/26, 9:03 AM - Maya: Morning! Did the venue confirm the booking?
+12/28/26, 9:05 AM - Arif: Yes, they sent the invoice: https://example.com/invoice/42
+12/28/26, 9:06 AM - Maya: Great. I will bring the printed list
+and the spare cables.
+12/28/26, 9:10 AM - Arif: <Media omitted>
+12/29/26, 6:40 PM - Maya: Reminder: rehearsal moved to Friday 5 PM
+12/29/26, 6:44 PM - Arif: Noted, updating the calendar now
