@@ -1,0 +1,4 @@
+node_modules/
+mx4-archive.json
+*.log
+.DS_Store
