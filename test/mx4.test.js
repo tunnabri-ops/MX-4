@@ -154,3 +154,14 @@ test('web studio imports, searches and exports over HTTP', async () => {
     server.close();
   }
 });
+test('CSV round-trips multiline messages', () => {
+  const messages = core.parseWhatsApp(
+    '12/28/26, 9:03 AM - Maya: first line\nsecond line, with comma\n12/28/26, 9:04 AM - Ben: ok', 'Chat');
+  assert.equal(messages.length, 2);
+  const back = core.parseCsv(core.toCsv(messages), 'Chat');
+  assert.equal(back.length, 2);
+  assert.match(back[0].text, /second line, with comma/);
+});
+test('JSONL errors name the broken line', () => {
+  assert.throws(() => core.parseJsonLines('{"text":"hi"}\nnope'), /JSONL line 2/);
+});

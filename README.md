@@ -65,7 +65,7 @@ Point your MCP client at that command. The tools take a local archive (or raw ex
 ## Development
 
 ```bash
-npm test   # node --test, 16 tests, no dependencies
+npm test   # node --test, 18 tests, no dependencies
 ```
 
 ## License

@@ -155,8 +155,15 @@ function fromRecord(rec, fallbackChat) {
 }
 
 function parseJsonLines(content, chatName = 'Imported chat') {
-  return String(content).split(/\r?\n/).filter((l) => l.trim())
-    .map((l) => fromRecord(JSON.parse(l), chatName)).filter(Boolean);
+  const out = [];
+  String(content).split(/\r?\n/).forEach((l, i) => {
+    if (!l.trim()) return;
+    let rec;
+    try { rec = JSON.parse(l); } catch { throw new Error(`JSONL line ${i + 1}: invalid JSON`); }
+    const msg = fromRecord(rec, chatName);
+    if (msg) out.push(msg);
+  });
+  return out;
 }
 
 function parseJsonArray(content, chatName = 'Imported chat') {
@@ -165,43 +172,51 @@ function parseJsonArray(content, chatName = 'Imported chat') {
   return rows.map((r) => fromRecord(r, chatName)).filter(Boolean);
 }
 
-function splitCsvRow(row) {
-  const cells = [];
+// Rows are parsed over the whole content, not line by line, so a quoted
+// field may contain newlines (mx4's own CSV export produces those whenever
+// a message spans lines).
+function parseCsvRows(content) {
+  const rows = [];
+  let row = [];
   let cell = '';
   let quoted = false;
-  for (let i = 0; i < row.length; i += 1) {
-    const ch = row[i];
+  const text = String(content).replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
     if (quoted) {
-      if (ch === '"' && row[i + 1] === '"') { cell += '"'; i += 1; }
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i += 1; }
       else if (ch === '"') quoted = false;
       else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ',') { cells.push(cell); cell = ''; }
-    else cell += ch;
+    } else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i += 1;
+      row.push(cell); cell = '';
+      if (row.some((c) => c.trim())) rows.push(row);
+      row = [];
+    } else cell += ch;
   }
-  cells.push(cell);
-  return cells;
+  row.push(cell);
+  if (row.some((c) => c.trim())) rows.push(row);
+  return rows;
 }
 
 function parseCsv(content, chatName = 'Imported chat') {
-  const lines = String(content).replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (!lines.length) return [];
-  const header = splitCsvRow(lines[0]).map((h) => h.trim().toLowerCase());
+  const rows = parseCsvRows(content);
+  if (!rows.length) return [];
+  const header = rows[0].map((h) => h.trim().toLowerCase());
   const idx = (names) => header.findIndex((h) => names.includes(h));
   const iTs = idx(['timestamp', 'date', 'time', 'created_at']);
   const iSender = idx(['sender', 'from', 'author', 'name']);
   const iText = idx(['text', 'message', 'body', 'content']);
   const iChat = idx(['chat', 'conversation', 'channel']);
   if (iText === -1) throw new Error('CSV needs a text/message column');
-  return lines.slice(1).map((line) => {
-    const cells = splitCsvRow(line);
-    return fromRecord({
-      timestamp: iTs >= 0 ? cells[iTs] : null,
-      sender: iSender >= 0 ? cells[iSender] : 'Unknown',
-      text: cells[iText] || '',
-      chat: iChat >= 0 ? cells[iChat] : chatName,
-    }, chatName);
-  }).filter(Boolean);
+  return rows.slice(1).map((cells) => fromRecord({
+    timestamp: iTs >= 0 ? cells[iTs] : null,
+    sender: iSender >= 0 ? cells[iSender] : 'Unknown',
+    text: cells[iText] || '',
+    chat: iChat >= 0 ? cells[iChat] : chatName,
+  }, chatName)).filter(Boolean);
 }
 
 /* ---------------- Format detection + archive ---------------- */
@@ -366,6 +381,6 @@ function toCsv(messages) {
 
 module.exports = {
   extractLinks, classify, parseWhatsApp, parseTelegram, parseJsonLines, parseJsonArray,
-  parseCsv, detectFormat, parseExport, createArchive, mergeArchives,
+  parseCsv, parseCsvRows, detectFormat, parseExport, createArchive, mergeArchives,
   searchMessages, computeStats, redactText, redactMessages, toMarkdown, toCsv,
 };
