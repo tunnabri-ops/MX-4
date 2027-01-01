@@ -12,7 +12,7 @@ MX-4 imports chat exports you already have (WhatsApp, Telegram, generic JSON/JSO
 - **Merge without duplicates** — messages are hashed, so importing the same export twice adds nothing the second time.
 - **Search** across every imported chat: all words must match, with sender, chat, date-range and links-only filters, ranked by match count.
 - **Stats** — messages per chat and participant, links, media placeholders, active days, busiest day, hour-of-day activity, average message length and median reply gap.
-- **Export** a clean Markdown transcript, CSV or JSON — optionally **redacted**: participant names become `Participant 1`, `Participant 2`, …, and emails, links and phone-like numbers are masked, so you can share a transcript safely.
+- **Export** a clean Markdown transcript, CSV or JSON — optionally **redacted**: participant names become `Participant 1`, `Participant 2`, … (including names mentioned inside messages, and chat titles become `Chat 1`, …), and emails, links and phone-like numbers are masked, so you can share a transcript safely.
 - **Local web studio** — import a file in the browser, see archive stats, search, and download exports. Binds to `127.0.0.1` only.
 - **MCP server for AI agents** — three stdio tools (`mx4_search`, `mx4_stats`, `mx4_chats`) so an agent can answer questions from your archive without the data leaving your machine. A `SKILL.md` is included for agent setups that read skill files.
 
@@ -65,7 +65,7 @@ Point your MCP client at that command. The tools take a local archive (or raw ex
 ## Development
 
 ```bash
-npm test   # node --test, 18 tests, no dependencies
+npm test   # node --test, 19 tests, no dependencies
 ```
 
 ## License

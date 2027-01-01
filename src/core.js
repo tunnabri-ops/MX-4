@@ -348,9 +348,27 @@ function redactText(text) {
 
 function redactMessages(messages) {
   const aliases = new Map();
+  const chatAliases = new Map();
+  let participants = 0;
+  let chats = 0;
+  for (const m of messages) {
+    if (!aliases.has(m.sender)) {
+      aliases.set(m.sender, m.sender === 'System' ? 'System' : `Participant ${++participants}`);
+    }
+    if (!chatAliases.has(m.chat)) chatAliases.set(m.chat, `Chat ${++chats}`);
+  }
+  // Names mentioned inside message text leak just as surely as the sender
+  // column, and a chat title often is a person's name, so both are aliased.
+  const names = [...aliases.entries()]
+    .filter(([name]) => name !== 'System' && name.length > 1)
+    .sort((a, b) => b[0].length - a[0].length);
+  const escapeRe = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return messages.map((m) => {
-    if (!aliases.has(m.sender)) aliases.set(m.sender, m.sender === 'System' ? 'System' : `Participant ${aliases.size + 1}`);
-    return { ...m, sender: aliases.get(m.sender), text: redactText(m.text), links: [] };
+    let text = redactText(m.text);
+    for (const [name, alias] of names) {
+      text = text.replace(new RegExp(`\\b${escapeRe(name)}\\b`, 'g'), alias);
+    }
+    return { ...m, chat: chatAliases.get(m.chat), sender: aliases.get(m.sender), text, links: [] };
   });
 }
 

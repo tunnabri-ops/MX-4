@@ -165,3 +165,15 @@ test('CSV round-trips multiline messages', () => {
 test('JSONL errors name the broken line', () => {
   assert.throws(() => core.parseJsonLines('{"text":"hi"}\nnope'), /JSONL line 2/);
 });
+test('redaction aliases chat titles and names mentioned in text', () => {
+  const messages = core.parseWhatsApp(
+    '12/28/26, 9:03 AM - Messages are end-to-end encrypted\n' +
+    '12/28/26, 9:04 AM - Maya: Ben, are you coming?\n' +
+    '12/28/26, 9:05 AM - Ben: yes Maya', 'Maya & Ben');
+  const redacted = core.redactMessages(messages);
+  assert.equal(redacted[1].sender, 'Participant 1');
+  assert.equal(redacted[2].sender, 'Participant 2');
+  assert.match(redacted[1].text, /Participant 2, are you coming/);
+  assert.ok(redacted.every((m) => m.chat === 'Chat 1'));
+  assert.ok(!core.toMarkdown(redacted).includes('Maya'));
+});
